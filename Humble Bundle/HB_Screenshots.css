@@ -1,0 +1,24 @@
+div.hb_panel {
+  position: fixed;
+  left: 50px;
+  top: 50px;
+  z-index: 200;
+  margin: 10px;
+  background-color: chocolate;
+  border: solid brown 1px;
+  display: flex;
+}
+div.hb_cnv {
+  max-height: 200px;
+  overflow: scroll;
+}
+div.hb_panel button {
+  padding: 10px;
+  margin: 5px;
+  background-color: purple;
+}
+button.hb_sc {
+  position: relative;
+  left: -50px;
+  top: 0;
+}
