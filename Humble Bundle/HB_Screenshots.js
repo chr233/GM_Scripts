@@ -4,7 +4,7 @@
 // @namespace       https://blog.chrxw.com
 // @supportURL      https://blog.chrxw.com/scripts.html
 // @contributionURL https://afdian.com/@chr233
-// @version         3.0
+// @version         3.1
 // @description     一键生成密钥截图
 // @description:zh-CN  一键生成密钥截图
 // @author          Chr_
@@ -92,7 +92,7 @@ button.hb_control {
         const btnScraper = genBtn("刮Key", scraperKeys);
         div1.appendChild(btnScraper);
 
-        const btnFix = genBtn("修复Key", fixKey);
+        const btnFix = genBtn("修复Key",()=> fixKey(false));
         div1.appendChild(btnFix);
 
         const btnGenImg = genBtn("截图", genImage);
