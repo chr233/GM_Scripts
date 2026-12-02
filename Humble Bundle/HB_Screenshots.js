@@ -4,14 +4,14 @@
 // @namespace       https://blog.chrxw.com
 // @supportURL      https://blog.chrxw.com/scripts.html
 // @contributionURL https://afdian.com/@chr233
-// @version         2.11
+// @version         3.0
 // @description     一键生成密钥截图
 // @description:zh-CN  一键生成密钥截图
 // @author          Chr_
 // @license         AGPL-3.0
 // @icon            https://blog.chrxw.com/favicon.ico
-// @require         https://lib.baomitu.com/html2canvas/1.4.1/html2canvas.min.js
 // @require         https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js
+// @require         https://unpkg.com/@zumer/snapdom@latest/dist/snapdom.js
 // @include         https://www.humblebundle.com/home/library/*
 // @grant           GM_setClipboard
 // @grant           GM_addStyle
@@ -23,83 +23,101 @@
     let GTimer = 0;
 
     GM_addStyle(`
-        div.hb_panel {
+div.hb_panel_out {
   position: fixed;
-  left: 50px;
-  top: 50px;
+  left: 10px;
+  top: 10px;
   z-index: 200;
-  margin: 10px;
-  background-color: chocolate;
-  border: solid brown 1px;
   display: flex;
+  font-size: small;
 }
+div.hb_panel_out>*:not(:first-child){
+  margin-left: 10px;
+}
+div.hb_panel {
+  background-color: #1d283a;
+  display: flex;
+  border-radius: 5px;
+}
+
 div.hb_cnv {
   max-height: 200px;
   overflow: scroll;
 }
-div.hb_panel button {
-  padding: 10px;
-  margin: 5px;
-  background-color: purple;
-}
+
 button.hb_sc {
   position: relative;
   left: -50px;
   top: 0;
 }
+button.hb_control {
+  background-color: #7339db;
+  border-radius: 5px;
+  padding: 10px;
+  margin: 5px;
+}
 
 `);
+    window.addEventListener("load",
+        () => {
+            setTimeout(() => {
+                addGUI();
+            }, 1000);
 
-    (() => {
-        setInterval(() => {
-            addGUI();
-        }, 1000);
-        GTimer = setInterval(() => {
-            waitLoading();
-        }, 5000);
-    })();
+            GTimer = setInterval(() => {
+                waitLoading();
+            }, 5000);
+        });
+
     function addGUI() {
+        function genDiv(cls) {
+            const d = document.createElement("div");
+            d.className = cls;
+            return d;
+        }
         function genBtn(txt, foo) {
             const b = document.createElement("button");
+            b.className = "hb_control";
             b.textContent = txt;
             b.addEventListener("click", foo);
-            b.style.cssText = "font-size: 14px;margin: 2px;";
             return b;
         }
 
-        const divBtns = document.createElement("div");
-        divBtns.className = "hb_panel";
+        const divBtns = genDiv("hb_panel_out");
         document.body.appendChild(divBtns);
 
+        const div1 = genDiv("hb_panel");
+        divBtns.appendChild(div1);
+
         const btnScraper = genBtn("刮Key", scraperKeys);
-        divBtns.appendChild(btnScraper);
+        div1.appendChild(btnScraper);
 
         const btnFix = genBtn("修复Key", fixKey);
-        divBtns.appendChild(btnFix);
+        div1.appendChild(btnFix);
 
         const btnGenImg = genBtn("截图", genImage);
-        divBtns.appendChild(btnGenImg);
+        div1.appendChild(btnGenImg);
 
-        const label = document.createElement("label");
-        label.textContent = " 复制为: ";
-        label.style.fontSize = "14px";
-        divBtns.appendChild(label);
+        const div2 = genDiv("hb_panel");
+        divBtns.appendChild(div2);
 
         const btnCopyTxt = genBtn("纯文本", copyTxt);
-        divBtns.appendChild(btnCopyTxt);
+        div2.appendChild(btnCopyTxt);
 
         const btnCopyCSV = genBtn("CSV", copyCSV);
-        divBtns.appendChild(btnCopyCSV);
+        div2.appendChild(btnCopyCSV);
 
         const btnCopyMD = genBtn("Markdown", copyMD);
-        divBtns.appendChild(btnCopyMD);
+        div2.appendChild(btnCopyMD);
 
         const btnCopyHTML = genBtn("HTML表格", copyHTML);
-        divBtns.appendChild(btnCopyHTML);
+        div2.appendChild(btnCopyHTML);
 
-        const divCnv = document.createElement("div");
-        divCnv.className = "hb_cnv";
-        divCnv.style.display = "none";
+        const div3 = genDiv("hb_panel");
+        divBtns.appendChild(div3);
+
+        const btnAbout = genBtn("关于", showAbout);
+        div3.appendChild(btnAbout);
     }
     function waitLoading() {
         if (document.querySelector("div.key-list h4") != null) {
@@ -125,81 +143,69 @@ button.hb_sc {
         }
     }
     function scraperKeys() {
-        showAlert(null, "功能适配中……", "info", undefined, undefined, 2000);
-        return;
-
         const btns = document.querySelectorAll("div.flex.flex-col.gap-4 button.preserve-brand-colors");
         if (btns) {
             let i = 0;
             let t = setInterval(() => {
                 if (i < btns.length) {
                     const btn = btns[i++];
-                    if (btn.querySelector("span")) {
+
+                    if (btn.querySelector("svg") || btn.querySelector("span")) {
+                        console.info(btn.textContent)
+                    } else {
                         btn.click();
+                        console.warn(btn.textContent)
                     }
                 } else {
                     clearInterval(t);
-                    showAlert("", "刮开完成, 即将自动刷新", "success", undefined, undefined, 1000);
+                    showAlert("", "刮开完成, 即将自动刷新", "success", 1000);
                     setTimeout(() => {
                         window.location.reload();
                     }, 800);
                 }
             }, 1000);
         } else {
-            showAlert("", "没有检测到可刮的Key", "warning", undefined, undefined, 1000);
+            showAlert("", "没有检测到可刮的Key", "warning", 1000);
         }
     }
-    function fixKey() {
+    function fixKey(skipAlert = false) {
         const warpers = document.querySelectorAll("div[class*='sm:max-w-[248px]']");
         for (let w of warpers) {
             w.classList.remove("sm:max-w-[248px]");
         }
-        showAlert("", "修复成功", "success", undefined, undefined, 1000);
+        if (!skipAlert) {
+            showAlert("", "修复成功", "success", 1000);
+        }
     }
+
     async function genImage() {
         window.stop();
-        showAlert("", "图片生成中...", "info", undefined, undefined, 1000);
+        showAlert("", "图片生成中...", "info", 1000);
 
-        fixKey();
+        fixKey(true);
 
         const Start = new Date().getTime();
         const steam = document.querySelector(".sr-user");
-        // const helps = document.querySelectorAll("div[class*='group/alert']");
 
         const btns = document.querySelectorAll("div.bg-card.flex.flex-col");
         if (btns || btns.length > 0) {
             if (steam) {
                 steam.style.display = "none";
             }
-            // if (helps) {
-            //     for (const ele of helps) {
-            //         ele.style.display = "none";
-            //     }
-            // }
-            // divCnv.style.display = "";
+
             const keyArea = document.querySelector("div.flex.flex-col.gap-4");
-            const canvas = await html2canvas(keyArea, {
-                imageTimeout: 10,
-                logging: false,
-            });
-            // const img = document.createElement("img");
-            // img.src = canvas.toDataURL("image/png");
-            // divCnv.innerHTML = "";
-            // divCnv.appendChild(img);
+            const canvas = await snapdom.toCanvas(keyArea);
+
             if (steam) {
                 steam.style.display = "";
             }
-            // if (helps) {
-            //     for (const help of helps) {
-            //         help.style.display = "";
-            //     }
-            // }
+
             const End = new Date().getTime();
 
             Swal.fire({
                 text: `图片生成完成, 右键图片复制, 耗时 ${End - Start} ms`,
                 imageUrl: canvas.toDataURL("image/png"),
-                width:1000,
+                width: 1000,
                 imageAlt: "Key 截图"
             });
         } else {
@@ -230,7 +236,7 @@ button.hb_sc {
             list.push(`${title}  ${key}`);
         }
         setClipboard(list.join("\n"), "text");
-        showAlert("", "复制成功", "success", undefined, undefined, 1000);
+        showAlert("", "复制成功", "success", 1000);
     }
     function copyCSV() {
         const data = parseKeys();
@@ -239,7 +245,7 @@ button.hb_sc {
             list.push(`${title}, ${key}`);
         }
         setClipboard(list.join("\n"), "text");
-        showAlert("", "复制成功", "success", undefined, undefined, 1000);
+        showAlert("", "复制成功", "success", 1000);
     }
     function copyMD() {
         const data = parseKeys();
@@ -248,7 +254,7 @@ button.hb_sc {
             list.push(`| ${title} | ${key} |`);
         }
         setClipboard(list.join("\n"), "text");
-        showAlert("", "复制成功", "success", undefined, undefined, 1000);
+        showAlert("", "复制成功", "success", 1000);
     }
     function copyHTML() {
         const data = parseKeys();
@@ -262,12 +268,42 @@ button.hb_sc {
         }
         list.push("</table>");
         setClipboard(list.join("\n"), "html");
-        showAlert("", "复制成功", "success", undefined, undefined, 1000);
+        showAlert("", "复制成功", "success", 1000);
     }
     function setClipboard(data, dataType = "text") {
         GM_setClipboard(data, dataType);
     }
-    function showAlert(title, text, icon = "info", confirmButtonText = undefined, cancelButtonText = undefined, timeOut = 0) {
+    function showAbout() {
+        const { script: { version } } = GM_info;
+
+        Swal.fire({
+            title: "关于",
+            text: `作者: Chr_ | 版本: ${version} | 捐助: https://afdian.com/a/chr233`,
+            imageUrl: "https://raw.chrxw.com/PureNGA/main/app/src/main/res/drawable-nodpi/aifadian.webp",
+            width: 400,
+            imageAlt: "爱发电链接",
+            confirmButtonText: "前往爱发电",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.open("https://afdian.com/a/chr233", "_blank");
+            }
+        });
+    }
+    function showAlert(title, text, icon = "info", timeOut = 0) {
+        const dialog = Swal.fire({
+            title,
+            text,
+            theme: 'auto',
+            icon,
+            showConfirmButton: false,
+        });
+
+        if (timeOut > 0) {
+            setTimeout(() => dialog.close(), timeOut);
+        }
+    }
+
+    function showDialog(title, text, icon = "info", confirmButtonText = undefined, cancelButtonText = undefined, timeOut = 0) {
         const dialog = Swal.fire({
             title,
             text,

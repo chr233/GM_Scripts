@@ -1,24 +1,36 @@
-div.hb_panel {
+div.hb_panel_out {
   position: fixed;
-  left: 50px;
-  top: 50px;
+  left: 10px;
+  top: 10px;
   z-index: 200;
-  margin: 10px;
-  background-color: chocolate;
-  border: solid brown 1px;
   display: flex;
+  font-size: small;
 }
+
+div.hb_panel_out > *:not(:first-child) {
+  margin-left: 10px;
+}
+
+div.hb_panel {
+  background-color: #1d283a;
+  display: flex;
+  border-radius: 5px;
+}
+
 div.hb_cnv {
   max-height: 200px;
   overflow: scroll;
 }
-div.hb_panel button {
-  padding: 10px;
-  margin: 5px;
-  background-color: purple;
-}
+
 button.hb_sc {
   position: relative;
   left: -50px;
   top: 0;
+}
+
+button.hb_control {
+  background-color: #7339db;
+  border-radius: 5px;
+  padding: 10px;
+  margin: 5px;
 }
